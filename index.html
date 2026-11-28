@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Карта чемпионов — спортивная викторина</title>
+<style>
+:root{--bg:#f4f6f1;--card:#fff;--ink:#14231b;--mut:#5d6b63;--acc:#0f9d58;--sea:#cfe3f1;--land:#e3e8d6;--line:#9aa88f;--bd:#dfe5da;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#17261d;--ink:#eaf2ec;--mut:#93a69a;--acc:#3ddc84;--sea:#12283a;--land:#27392d;--line:#4a6452;--bd:#25382c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#17261d;--ink:#eaf2ec;--mut:#93a69a;--acc:#3ddc84;--sea:#12283a;--land:#27392d;--line:#4a6452;--bd:#25382c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.3px}.logo b{color:var(--acc)}
+.pill{background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.q{font-size:18px;font-weight:700;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px}
+#mapbox{position:relative;margin:10px 0;border-radius:16px;overflow:hidden;border:1px solid var(--bd);height:min(52vh,420px);min-height:280px}
+svg{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;background:var(--sea)}
+.zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zb button{width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font-size:20px;line-height:1}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:700;background:var(--acc);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.4}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--bd);margin-top:8px}
+.res{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.big{font-size:28px;font-weight:800;color:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.row:last-child{border:0}
+.sq{font-size:30px;letter-spacing:4px;margin:6px 0}
+.hide{display:none!important}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+:root{--l0:#e9eed9;--l1:#dfeacf;--l2:#efe6cf;--l3:#d8e8dc;--l4:#e8e1d2;--cb:#fbfcf6;--lt:#2e3f35;--halo:rgba(255,255,255,.78);--s1:#b6d8ee;--s2:#dff0fa;--grat:rgba(255,255,255,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--l0:#2a3d2f;--l1:#2f4433;--l2:#3a3d2c;--l3:#294038;--l4:#363a2f;--cb:#142119;--lt:#d3e2d8;--halo:rgba(15,26,20,.72);--s1:#0d2233;--s2:#16344a;--grat:rgba(120,170,200,.2)}}
+:root[data-theme="dark"]{--l0:#2a3d2f;--l1:#2f4433;--l2:#3a3d2c;--l3:#294038;--l4:#363a2f;--cb:#142119;--lt:#d3e2d8;--halo:rgba(15,26,20,.72);--s1:#0d2233;--s2:#16344a;--grat:rgba(120,170,200,.2)}
+body{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 90%,var(--acc)))}
+.logo{font-size:22px;background:linear-gradient(90deg,var(--ink),var(--acc));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.logo b{-webkit-text-fill-color:transparent}
+.card{box-shadow:0 2px 12px rgba(20,35,27,.07)}
+svg{background:linear-gradient(180deg,var(--s2),var(--s1))}
+#m>rect{fill:transparent}
+#gr line{stroke:var(--grat);stroke-dasharray:2 5;stroke-opacity:1}
+#land path,#land polygon{stroke:var(--cb)}
+#mapbox{box-shadow:0 10px 28px rgba(20,35,27,.16)}
+#mapbox::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 40px rgba(10,40,60,.2);pointer-events:none}
+.zb button{box-shadow:0 3px 10px rgba(0,0,0,.18);font-weight:600}
+.btn{box-shadow:0 6px 16px rgba(15,157,88,.3)}.btn.alt{box-shadow:none}
+button.pill{font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+#pro.on{background:linear-gradient(90deg,#f5a524,#ffcf5c);color:#3a2600;border-color:transparent;font-weight:700}
+#pw{position:fixed;inset:0;z-index:9;background:rgba(8,20,14,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--card);border-radius:20px;padding:18px;max-width:520px;width:100%}
+.sheet h3{margin:0 0 8px;font-size:20px}.sheet ul{margin:0 0 14px;padding-left:20px}.sheet li{margin:5px 0}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><div class="logo">Карта <b>чемпионов</b></div><div style="display:flex;gap:6px;align-items:center"><button class="pill" id="pro">⭐ Pro</button><div class="pill" id="st"></div></div></div>
+
+  <section id="game">
+    <div class="card"><p class="q" id="qt"></p><div class="sub" id="qs">Нажмите на карту, чтобы поставить метку</div></div>
+    <div id="mapbox">
+      <svg id="m" preserveAspectRatio="xMidYMid meet"><rect x="-400" y="-300" width="1200" height="800" fill="var(--sea)"/><g id="gr"></g><g id="land"></g><g id="ov"></g></svg>
+      <div class="zb"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button></div>
+    </div>
+    <div id="bar"></div>
+  </section>
+
+  <section id="end" class="hide">
+    <div class="card" style="text-align:center">
+      <div class="sub" id="ed"></div>
+      <div class="big" id="et"></div>
+      <div class="sq" id="es"></div><div class="sub" id="xs" style="margin:4px 0 6px"></div><div class="sub" id="xr"></div>
+      <div id="el" style="text-align:left;margin-top:8px"></div>
+    </div>
+    <button class="btn" id="sh" style="margin-top:10px">Поделиться результатом</button>
+    <button class="btn alt" id="tr">Тренировка — случайные вопросы</button>
+    <p class="sub" id="cd" style="text-align:center"></p>
+  </section>
+</div>
+<div id="toast"></div>
+<div id="pw" class="hide"><div class="sheet"><h3>Карта чемпионов <b style="color:#f5a524">Pro</b></h3><ul><li>♾ Безлимитные тренировки</li><li>💡 Подсказка в каждом раунде тренировки</li><li>⭐ Вы поддерживаете развитие игры</li></ul><button class="btn" id="buy"></button><p class="sub" id="pwn" style="margin:10px 0 0"></p><button class="btn alt" id="pwc">Закрыть</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.3/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/1.6.9/topojson.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datamaps@0.5.9/dist/datamaps.world.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/datamaps@0.5.9/dist/datamaps.world.hires.min.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script>
+const Q=[
+["Стадион «Камп Ноу»","Барселона, Испания",41.381,2.123],
+["Стадион «Уэмбли»","Лондон, Англия",51.556,-0.280],
+["«Маракана» — стадион финала ЧМ-2014","Рио-де-Жанейро, Бразилия",-22.912,-43.230],
+["Арена «Мэдисон-сквер-гарден»","Нью-Йорк, США",40.751,-73.993],
+["Национальный стадион Олимпиады-2020","Токио, Япония (игры прошли в 2021 году)",35.678,139.715],
+["Родной город Лионеля Месси","Росарио, Аргентина",-32.944,-60.651],
+["Родные места Усэйна Болта","Шервуд-Контент, Ямайка",18.34,-77.66],
+["Теннисный турнир «Ролан Гаррос»","Париж, Франция",48.847,2.253],
+["Гран-при Монако «Формулы-1»","Монте-Карло, Монако",43.735,7.421],
+["«Птичье гнездо» — стадион Олимпиады-2008","Пекин, Китай",39.993,116.396],
+["«Лужники» — финал ЧМ-2018","Москва, Россия",55.716,37.554],
+["Родной город Криштиану Роналду","Фуншал, Мадейра, Португалия",32.667,-16.924],
+["Стадион «Сантьяго Бернабеу»","Мадрид, Испания",40.453,-3.688],
+["Турнир Australian Open","Мельбурн, Австралия",-37.822,144.979],
+["Родной город Николы Йокича","Сомбор, Сербия",45.774,19.112],
+["«Альянц Арена» — дом «Баварии»","Мюнхен, Германия",48.219,11.625],
+["Стадион «Лусаил» — финал ЧМ-2022","Лусаил, Катар",25.421,51.491],
+["Родной город Мохаммеда Али","Луисвилл, США",38.253,-85.759],
+["Главный стадион Олимпиады-2000","Сидней, Австралия",-33.847,151.063],
+["Стадион «Сан-Сиро»","Милан, Италия",45.478,9.124],
+["«Соккер-Сити» — финал ЧМ-2010","Йоханнесбург, ЮАР",-26.235,27.983],
+["Родной город Дирка Новицки","Вюрцбург, Германия",49.791,9.953],
+["Элдорет — кузница кенийских бегунов","Элдорет, Кения",0.514,35.270],
+["Зимняя Олимпиада-2010","Ванкувер, Канада",49.283,-123.121],
+["Гольф-турнир «Мастерс»","Огаста, США",33.503,-82.020],
+["Гонка «Индианаполис 500»","Индианаполис, США",39.795,-86.235],
+["Штаб-квартира МОК","Лозанна, Швейцария",46.520,6.632],
+["Стадион «Энфилд»","Ливерпуль, Англия",53.431,-2.961],
+["Стадион «Олд Траффорд»","Манчестер, Англия",53.463,-2.291],
+["«Синьал Идуна Парк» — дом «Боруссии»","Дортмунд, Германия",51.493,7.452],
+["«Эштадиу да Луш» — дом «Бенфики»","Лиссабон, Португалия",38.753,-9.185],
+["«Йохан Кройф Арена» — дом «Аякса»","Амстердам, Нидерланды",52.314,4.942],
+["Стадион «Ацтека»","Мехико, Мексика",19.303,-99.150],
+["«Янки-стадион»","Нью-Йорк, США",40.830,-73.926],
+["Теннисный турнир в Уимблдоне","Лондон, Англия",51.434,-0.214],
+["Трасса «Спа-Франкоршам» — Гран-при Бельгии","Бельгия",50.437,5.971],
+["Трасса «Сузука» — Гран-при Японии","Судзука, Япония",34.843,136.541],
+["Трасса «Интерлагос» — Гран-при Бразилии","Сан-Паулу, Бразилия",-23.704,-46.700],
+["Родной город Серены Уильямс","Сагино, США",43.420,-83.951],
+["Родной город Пеле","Трес-Корасойнс, Бразилия",-21.694,-45.256],
+["Стадион «Фишт» — Олимпиада-2014","Сочи, Россия",43.402,39.956],
+["Летняя Олимпиада-1996","Атланта, США",33.749,-84.388],
+["Бейсбольный «Фенуэй-парк»","Бостон, США",42.347,-71.097]
+];
+// Упрощённые контуры суши: «долгота,широта …»
+const LAND=[
+"-168,66 -162,70 -156,71 -141,70 -128,70 -115,68 -95,72 -85,70 -82,66 -94,60 -93,57 -82,55 -79,52 -78,62 -70,60 -64,60 -60,55 -56,52 -66,49 -60,46 -66,44 -70,42 -74,40 -76,35 -81,31 -80,26 -82,27 -84,30 -90,30 -94,29 -97,26 -97,21 -95,18 -91,19 -87,21 -88,16 -84,15 -83,10 -80,8 -78,8 -80,7 -83,8 -86,11 -90,13 -95,16 -105,20 -110,24 -115,30 -117,33 -120,34 -124,40 -124,48 -130,54 -135,58 -145,60 -152,59 -158,57 -165,55 -158,59 -165,62",
+"-73,78 -60,82 -30,83 -20,80 -20,72 -30,68 -42,60 -50,63 -55,68 -60,76",
+"-78,8 -72,12 -62,11 -52,5 -50,0 -44,-2 -35,-6 -39,-14 -41,-22 -48,-26 -53,-34 -58,-35 -62,-39 -65,-45 -68,-52 -70,-55 -74,-50 -73,-40 -71,-30 -70,-18 -76,-14 -81,-5 -80,0",
+"-9,37 -9,43 -2,43 -1,46 -4,48 2,51 8,54 9,57 11,56 13,54 20,54 21,57 24,59 30,60 23,60 22,64 25,66 18,63 17,60 13,56 11,59 6,58 5,62 15,69 26,71 40,67 44,68 60,69 70,73 80,73 105,78 113,74 130,72 142,72 160,70 180,69 180,65 170,60 163,60 156,51 156,57 142,59 135,55 141,52 140,48 135,43 129,41 129,35 126,35 125,38 121,40 118,38 122,37 120,32 122,30 120,25 110,21 108,17 109,12 105,9 101,13 100,8 103,1 98,8 98,16 94,17 92,22 88,22 80,15 77,8 73,17 72,21 67,25 62,25 57,26 52,28 48,30 50,26 56,25 59,22 52,16 44,12 43,15 39,21 35,28 34,31 36,36 30,36 27,37 26,40 23,40 22,36 19,41 14,45 12,45 18,40 16,38 12,42 8,44 3,43 0,38 -5,36",
+"-17,21 -13,28 -6,36 10,37 11,33 20,31 32,31 34,28 38,20 43,12 51,12 46,2 40,-5 40,-15 35,-24 32,-29 26,-34 19,-35 15,-27 12,-17 13,-9 9,-1 9,4 4,6 -8,4 -13,8 -17,14",
+"114,-22 122,-18 130,-12 137,-12 136,-15 142,-11 146,-19 153,-26 150,-37 141,-38 135,-35 130,-32 115,-34",
+"-5,50 1,51 2,53 -2,56 -2,58 -5,58.5 -6,56 -3,54 -5,52",
+"-10,52 -6,52 -6,55 -10,54",
+"130,31 135,34 140,35 142,39 142,44 145,43 140,40 137,37 132,35 130,33",
+"95,5 106,-6 104,-5 98,0","109,1 117,7 119,1 116,-4 110,-3","105,-6 114,-8 106,-7.5",
+"172,-35 178,-38 175,-41 172,-41","172,-41 174,-42 170,-46 167,-46",
+"44,-25 47,-25 50,-15 49,-12 44,-17","-24,65 -14,66 -14,64 -22,63.5","-85,22 -77,20 -74,20 -82,23",
+"120,18.5 122,18.3 122,14 124,12.8 121,13.5 120,15","122,8 125.5,9.7 126.5,7 125.5,5.7 123,7.5","120.2,23 121.5,25 122,24.5 120.8,22","80,9.7 81.8,7.5 81,6 80,6","108.7,19.6 110.5,20 111,19.5 109.5,18.2","142,46 143.5,49 143,54 142.5,53 142,50","51,71.5 56,75.5 67,77 58,73.5","11,78.5 18,80 27,80 22,77.5","-78,64 -65,62 -62,66.5 -68,70.5 -78,73.5 -90,72.5 -84,69","-118,70 -105,69.5 -101,71 -110,73 -118,72","-90,76 -75,78 -62,82 -80,83 -92,81","-59.5,47.6 -53,46.7 -52.8,49.5 -55.5,51.6 -57,50","-74.4,18.5 -72,19.9 -68.4,18.6 -71.5,17.7","12.4,38 15.6,38.2 15,36.7","8.2,41 9.7,41 9.5,39 8.4,39","32.3,35 34.5,35.6 33.5,34.6","131,-1 141,-2.6 147,-6 150.5,-10.5 143,-9 138,-8 134,-3","144.7,-41 148.3,-40.9 147.5,-43.5 145.5,-42.5"
+];
+const LAKES=["28,41.5 28.5,43 30,45.5 33,46 35,45 38,47 41,43 41.5,41.5 38,41 33,42 29,41.1","47,45 50,46.5 53,45.5 53,41 54,38 50,37 49,40 47.5,42","-92,46.7 -89,48.2 -85,47.5 -84.5,46.5 -87,46.5","-87.8,42 -87,45.8 -85.5,45.5 -86.3,42","-84.5,46 -82,45.8 -80,44.8 -82.4,43 -83.5,44.5","-83.4,41.7 -80,42.6 -79,42.8 -82,41.5"];
+// государственные границы (ломаные линии)
+const BORD=[
+"-123,49 -95,49 -89,48 -84.5,46.5 -82.5,45 -83,42 -79,43 -76,44 -75,45 -71,45 -70,46 -69,47.5 -67.5,45","-141,69.6 -141,60 -136,59 -130,55.5",
+"-117,32.5 -114.7,32.7 -111,31.3 -108.2,31.3 -106.5,31.8 -104.5,29.5 -103,29 -101,29.8 -99.5,27.5 -97.2,25.9","-92,14.5 -92.2,16 -90.8,17.8 -89.2,17.8 -88.3,18.4","-89.2,17.8 -89,15.9 -88.2,15.7","-87.3,13 -86,14 -83.5,15","-85.7,11.1 -84.7,11 -83.7,10.9","-83,9.5 -82.9,8.3",
+"-72.5,11.5 -72,7 -67.5,6 -67.8,1.7","-61.3,8.5 -60.7,7 -60,5.2 -61.4,4.4","-57.2,6 -57.3,2","-54,5.8 -54.5,2.3",
+"-60.5,5 -64,4 -67.8,1.7 -69.9,1.1 -70,-4 -73.2,-4.2 -72,-10 -69,-11 -65,-10 -60.5,-13.5 -58,-16 -58.2,-20 -55.5,-22 -54.6,-25.5 -53.8,-27 -57.6,-30.2 -53.4,-33.7",
+"-80.3,-3.4 -78.5,-4.5 -75.5,-1.5 -75.2,-0.1 -77,0.4 -78.8,1.4","-69.5,-11 -69,-13 -69.4,-17.5 -70.4,-18.3","-69.4,-17.5 -68.5,-22 -67,-22.8 -64.5,-22 -62.5,-22.2 -60,-19.3 -58.2,-20",
+"-67,-22.8 -68.3,-27 -70,-31 -70.5,-35 -71.5,-40 -72,-47 -72.5,-50.5 -69,-52.2 -68.4,-52.4","-62.5,-22.2 -60,-24 -58,-27.3 -55.8,-27.5 -53.8,-27","-58.2,-33.9 -58,-30.5 -57.6,-30.2",
+"-7.2,41.9 -6.2,41.5 -6.9,39.6 -7.3,38 -7.4,37.2","-1.8,43.4 0,42.7 1.7,42.5 3.2,42.4","2.5,51 4.2,50 5.8,49.5 6,50.5 6.1,51.8 7,53.3","6,49.5 8.2,49 7.5,47.6 6.1,46.2 7,45.9 7.1,44.1 7.5,43.8","7,45.9 8.5,46.4 10.5,46.8 9.5,47.5 8.6,47.7 7.5,47.6",
+"9.6,47.5 13,47.5 13.8,48.7 12.5,50.3 15,51 14.2,52.8 14.2,53.9","8.6,54.9 9.9,54.8","10.5,46.8 12.3,47 13.7,46.5 13.6,45.6","13.8,48.7 16.9,48.6 17.1,48 16.5,47.7 16.1,46.8 18.9,45.9 19.1,44.9 19,43.5 18.5,42.6 19.4,41.8",
+"16.9,48.6 18.8,47.9 22.5,49 22.9,47.9 21.3,46.2 19,45.9","15,51 16.9,50.3 18.8,49.7 19.5,49.2 22.5,49.1 24,50.5 23.6,52.2 23.5,54.2 22.8,54.4","23.5,54.2 26,55.5 26.6,55.7 28,56.2 30.9,55.6 31.8,53.9 30.8,52.1","23.6,51.6 27,51.6 30.8,51.5","21,56.3 24,56.1 26,55.7","24.4,57.9 27.3,57.5 28,56.2","27.3,57.5 27.6,59.4",
+"30.8,52.1 34.2,51.3 36,50.4 40,49.6 39.8,47.7 38.2,47.1","22.2,48.4 24.5,47.9 26.6,48.3 27.5,48.5 28.2,46.5 29.7,45.4","22.9,43.9 25,43.7 28.6,43.7","22.4,44.3 22.9,43.7 22.4,42.3 23,41.4 24.5,41.4 26.3,41.7 27.9,42","20.3,39.8 21,40.8 22.9,41.3 22.4,42.3","26.3,41.7 26.6,40.9",
+"11.2,59 12.3,61 12,63 14,64.8 15.5,66.5 18,68.5 20.4,69.1","20.4,69.1 23.6,68.5 23.8,66.5 24.2,65.8","20.6,69.1 25,68.8 28.9,69.1 30,69.5 31,70","28.9,69.1 29.5,66.5 30,64 31.5,62.9 30.1,61.1 28,60.5","-7.5,55.2 -7,54.1 -6,54.1",
+"41.5,41.5 43.5,41 44.8,39.7 44.6,38.4 44,37 42.4,37.1 40.5,37 38,36.8 36.5,36.2","40,43.4 42,43.2 44,42.7 46.5,41.9 48,41.8","41.5,41.5 43.5,41 44.8,41 46.5,41.9","44.8,39.7 46.5,38.9 48,38.5",
+"47,46 49,46.4 51,51.5 55,50.6 61,50.8 61.5,51.5 68,55 73,54 76,54 80,50.8 83,51 87.3,49.1 91,50.5 98,52 105,50.4 108,49.3 116.7,49.8 120,53 125,53.5 127,50 132,47.7 134.5,48.3 131,43 130.5,42.5",
+"52.9,42 56,41.3 58.5,45.5 61.2,44.2 62,43.5 65,43.7 68,41.8 70.5,42.2 71,42.8 74,43.2 80.2,42.7 80,45 82.5,47 85.5,47 87.3,49.1","56,41.3 58,41.6 61.5,41.2 64,39 65.5,37.5 67.8,37.2 71.5,37.9","53.9,37.3 56.5,38 60.5,36.6 61,35.6 63,35.4 64.5,36.3 65.5,37.5","71.5,37.9 74.8,37.4 75,39.5 73.8,40 80.2,42.7",
+"60.8,29.8 61,35.6","61.6,25.2 62.5,29.5 60.8,29.8","71.5,36.8 74.5,34.7 71,34.1 69.5,31.8 67,31.3 66,29.6 62.5,29.5","75,34.5 74.2,32.5 73.5,31 71,28.5 70.5,26.5 68.2,23.7",
+"75,34.5 78.5,32.5 80.3,30.5 81,30 84,28.7 88,27.9 92,27.8 95.5,29 97,28 98.7,24.5 99,22 101,21.2","97,28 95.5,26.7 94.2,24.2 93.2,22.5","88.1,26.3 88.5,24.5 89,22.2","92,25 92.3,21.9",
+"101,21.2 100.1,20.4 99.3,19.7 97.7,16.5 98.6,13","100.1,20.4 100.8,19.5 101,17.5 102.5,18 104.5,17.5 105.5,15.5 105.2,14.3","102,22.4 104,20 105.6,18.5 107.5,16.3 107.5,14.7 106,11 105,10.8","102,22.4 105.5,23 108,21.6","102.5,12.2 103,14 105.2,14.3",
+"87.3,49.1 91,45.5 96,42.7 105,41.7 111,43.7 116,45 119.7,46.7 116.7,49.8","124.3,40 126,41 128,42 130.5,42.5","126.5,37.8 128.4,38.6",
+"44,37 45.5,35.6 46,33 48,30.2","48,30.2 47.5,29.1 46,29 44,29 42,31 39.2,32.2 38.8,33.4 41,34.4 41,36.5 42.4,37.1","36.5,36.2 36,34.6 35.9,33.1 36.5,32.7 39.2,32.2","39.2,32.2 37,29.9 35,29.4","42.7,16.9 44,17.4 47,17 52,19 55.5,20 55.2,22.7 52.6,24.2","52,19 52.2,16.5",
+"25,31.6 25,22 36.9,22","25,22 24,20.2 24,19.5 15.5,23.4 11.5,24.3 9.5,30.2 11.5,33.2","8.3,36.9 7.5,34.2 9.5,30.2","-1.7,35.1 -1.2,32.1 -3.7,30.9 -8.7,28.7 -8.7,27.7 -4.8,25 1.2,21 4.2,19.2 12,23.5",
+"-16.5,16 -13.5,16.5 -12.2,14.8 -11.4,15.7 -5.6,16.4 -4.8,25","4.2,19.2 4.1,16.4 1.2,14.5 0.2,14.9 -2.8,14.9 -4.2,12.4","13.5,13.7 15.2,19.9 15.5,23.4","3.6,11.7 4,13.4 7.5,13.7 13.5,13.7","2.7,6.4 2.7,9 3.6,11.7","-2.9,5.1 -3.1,6.5 -2.7,9.8 -2.8,11 0.2,11","0.9,6 0.6,8 0.4,11",
+"24,19.5 22.5,12.9 22,10.5 24,9.5 27,9.5 31,9.8 34.1,9.5","36.9,22 36.5,18 38,15.5 36.5,14.3 35.1,12.4 34.1,9.5 35.9,8.4 34.3,4.7 34,4.2 36,4.5 39.5,3.5 41,3.9 41,-1.7","36.5,14.3 39.2,14.9 41,13.5 42.4,12.5","42,4.2 44,4.9 47.5,8 47.9,8 44,9.2 43,10 42.9,11",
+"12.2,-6 16,-6.6 17.5,-8 21.5,-7.3 22.9,-10.7 24,-11.7 28.4,-12.2 29.8,-13.3 28.9,-8.5 29.7,-8.3 29.1,-5.6 29.3,-3.2 30.5,-2.4 29.6,-1.4 29.6,0.1 30.8,2.3 31.3,3.8 27.7,4.4 24,5.1 22,4.2 18.6,3.5 16.5,2 17.7,-1 16.2,-3 15.3,-4.3 13.2,-4.9",
+"11.8,-17.3 19.9,-17.9 23.5,-17.6 25.3,-17.8 27,-20.5 29.4,-22.1 31.3,-22.4 32.9,-26.8","20,-22 20,-25 22,-26.8 25.3,-25.7 26.8,-24.7 29.4,-22.1","20,-28.4 16.5,-28.6","25.3,-17.8 28,-16.5 30.4,-15.6 32.9,-16.9 32.9,-19 33,-21 31.3,-22.4","22,-13 22,-16.2 23.4,-17.6","30.4,-15.6 33,-14 33,-9.6 30.8,-8.3 29.8,-13.3","37.7,-3.1 34,-1 33.9,-0.9","34.5,-11.5 40.5,-10.5"
+];
+const LB="Канада,-105,60,1|США,-100,39,1|Мексика,-102,24,1|Гренландия,-42,74,1|Куба,-79,21.7,2|Бразилия,-52,-10,1|Аргентина,-65,-36,1|Колумбия,-73,4,2|Перу,-75,-9,2|Венесуэла,-66,7,2|Боливия,-64.5,-17,2|Парагвай,-58,-23.5,2|Уругвай,-56,-32.8,2|Эквадор,-78.5,-1.3,2|Россия,95,62,1|Китай,103,35,1|Индия,79,22,1|Казахстан,67,48,1|Монголия,103,46.5,1|Пакистан,69,29.5,2|Афганистан,66,34,2|Иран,54,32,1|Турция,35,39,1|Ирак,43.5,33,2|Сирия,38,35,2|Саудовская Аравия,44,24,1|Узбекистан,63.5,41.5,2|Туркмения,59,39,2|Мьянма,96,21,2|Таиланд,101,15,2|Вьетнам,106,16.5,2|Индонезия,113,-7,1|Япония,138,37,1|Южная Корея,128,36.5,2|Австралия,134,-25,1|Новая Зеландия,172,-42,2|Франция,2.5,46.6,1|Испания,-3.5,40,1|Португалия,-8,39.5,2|Германия,10.3,51,1|Италия,12.5,42.5,1|Великобритания,-2,54,2|Ирландия,-8,53.2,2|Исландия,-19,65,2|Швеция,16,62,1|Норвегия,9,62,2|Финляндия,26,64,2|Дания,9.5,56,2|Польша,19.5,52,1|Украина,31,49,1|Беларусь,28,53.5,2|Румыния,25,45.8,2|Греция,22,39.5,2|Швейцария,8.2,46.8,2|Австрия,14.5,47.5,2|Чехия,15.5,49.8,2|Алжир,3,28,1|Ливия,18,27,1|Египет,30,26,1|Марокко,-6.5,32,2|Мавритания,-10.5,20,2|Мали,-3,17,1|Нигер,9,17,2|Чад,18,15,2|Судан,30,15,1|Нигерия,8,9,2|Гана,-1.2,7.8,2|Кот-д’Ивуар,-5.5,7.5,2|Эфиопия,40,8,2|Кения,38,0.5,2|Танзания,34.5,-6.5,2|ДР Конго,23,-3,1|Ангола,17,-12,2|Замбия,27.5,-14,2|Мозамбик,35,-17,2|Зимбабве,29.8,-19,2|Намибия,17,-22,2|Ботсвана,24,-22,2|ЮАР,24,-30,1|Чили,-71,-30,2|Бельгия,4.6,50.6,3|Нидерланды,5.5,52.3,3|Словакия,19.5,48.7,3|Венгрия,19.3,47.2,3|Сербия,20.8,44,3|Хорватия,16,45.2,3|Болгария,25.2,42.7,3|Албания,20,41,3|Литва,23.9,55.3,3|Латвия,24.8,56.9,3|Эстония,25.5,58.8,3|Молдова,28.5,47.2,3|Грузия,43.5,42.2,3|Армения,45,40.2,3|Азербайджан,47.7,40.4,3|Израиль,35,31,3|Иордания,36.5,31,3|Ливан,35.9,33.9,3|Кувейт,47.6,29.3,3|Катар,51.2,25.3,3|ОАЭ,54.3,23.9,3|Оман,56,20.5,3|Йемен,47.5,15.8,3|Кыргызстан,74.5,41.5,3|Таджикистан,71,38.7,3|Непал,84,28.3,3|Бангладеш,90.3,23.8,3|Шри-Ланка,80.7,7.8,3|Камбоджа,104.9,12.7,3|Лаос,103.8,18.5,3|Малайзия,102,4.2,3|Филиппины,122,12.5,3|Тайвань,121,23.7,3|КНДР,127,40,3|Папуа — Новая Гвинея,144,-6,3|Тунис,9.5,34,3|Сенегал,-14.5,14.5,3|Гвинея,-11,10.5,3|Камерун,12.7,5.7,3|Габон,11.8,-0.8,3|Уганда,32.4,1.3,3|Сомали,46,5,3|Малави,34,-13.5,3|Мадагаскар,46.7,-19.5,3|Гватемала,-90.4,15.5,3|Панама,-80,8.6,3|Коста-Рика,-84.2,10,3|Никарагуа,-85,12.8,3|Гондурас,-86.5,14.8,3|Доминикана,-70.5,19,3".split("|").map(s=>{const a=s.split(",");return[a[0],+a[1],+a[2],+a[3]]});
+const pts=p=>p.split(" ").map(c=>{const[a,b]=c.split(",");return X(+a)+","+Y(+b)}).join(" ");
+const $=s=>document.querySelector(s), svg=$("#m"), NS="http://www.w3.org/2000/svg";
+const X=l=>l+180, Y=l=>90-l, fmt=n=>Math.round(n).toLocaleString("ru-RU");
+// отрисовка карты
+$("#land").innerHTML=LAND.map(p=>'<polygon vector-effect="non-scaling-stroke" fill="var(--land)" stroke="var(--line)" stroke-width="1" stroke-linejoin="round" points="'+p.split(" ").map(c=>{const[a,b]=c.split(",");return X(+a)+","+Y(+b)}).join(" ")+'"/>').join("");
+let g="";for(let l=-150;l<=180;l+=30)g+='<line vector-effect="non-scaling-stroke" x1="'+X(l)+'" y1="-300" x2="'+X(l)+'" y2="500" />';
+for(let t=-60;t<=90;t+=30)g+='<line vector-effect="non-scaling-stroke" x1="-400" y1="'+Y(t)+'" x2="800" y2="'+Y(t)+'" />';
+$("#gr").innerHTML=g;$("#gr").setAttribute("stroke","var(--line)");$("#gr").setAttribute("stroke-opacity",".35");
+$("#land").insertAdjacentHTML("beforeend",LAKES.map(p=>'<polygon vector-effect="non-scaling-stroke" fill="var(--sea)" stroke="var(--line)" points="'+pts(p)+'"/>').join("")+BORD.map(p=>'<polyline vector-effect="non-scaling-stroke" fill="none" stroke="var(--line)" stroke-width=".8" stroke-dasharray="3 2" points="'+pts(p)+'"/>').join(""));
+// реальные границы стран из TopoJSON (если библиотека загрузилась); иначе остаётся упрощённая карта
+(function(){try{let T=window.Datamap&&Datamap.prototype.worldTopo;if(typeof T==="string")T=JSON.parse(T);if(!T)return;
+const tr=T.transform,A=T.arcs.map(a=>{let x=0,y=0;return a.map(p=>{if(tr){x+=p[0];y+=p[1];return[x*tr.scale[0]+tr.translate[0],y*tr.scale[1]+tr.translate[1]]}return p})});
+const ring=r=>{let o=[];r.forEach((i,k)=>{const a=i<0?A[~i].slice().reverse():A[i];o=o.concat(k?a.slice(1):a)});return o};
+const d=g=>(g.type==="Polygon"?[g.arcs]:g.type==="MultiPolygon"?g.arcs:[]).map(poly=>poly.map(r=>"M"+ring(r).map(p=>(p[0]+180).toFixed(2)+" "+(90-p[1]).toFixed(2)).join("L")+"Z").join("")).join("");
+const geo=Object.values(T.objects)[0].geometries.filter(g=>g.id!=="ATA");
+const html=geo.map((g,i)=>'<path d="'+d(g)+'" fill="var(--l'+((g.id||"").split("").reduce((a,c)=>a+c.charCodeAt(0),i)%5)+')" fill-rule="evenodd" stroke="var(--line)" stroke-width=".8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join("");
+if(html.length>2000)$("#land").innerHTML=html}catch(e){console.error(e)}})();
+function labels(){const f=V.w/42;return LB.filter(c=>V.w<(c[3]==1?340:c[3]==2?130:70)&&c[1]+180>V.x&&c[1]+180<V.x+V.w&&90-c[2]>V.y&&90-c[2]<V.y+V.h).map(c=>'<text x="'+X(c[1])+'" y="'+Y(c[2])+'" font-size="'+(c[3]==1?f:f*.85)+'" text-anchor="middle" fill="var(--lt)" stroke="var(--halo)" stroke-width="'+f/3.5+'" paint-order="stroke" stroke-linejoin="round" style="pointer-events:none;font-weight:600">'+c[0]+'</text>').join("")}
+
+let V={x:0,y:0,w:300,h:150};
+function setV(cx,cy,w){const r=svg.clientHeight/svg.clientWidth;w=Math.max(8,Math.min(480,w));V={x:cx-w/2,y:cy-w*r/2,w,h:w*r};svg.setAttribute("viewBox",V.x+" "+V.y+" "+V.w+" "+V.h);draw()}
+function toMap(cx,cy){const b=svg.getBoundingClientRect();return[V.x+(cx-b.left)/b.width*V.w,V.y+(cy-b.top)/b.height*V.h]}
+function zoom(k,cx,cy){const[mx,my]=cx==null?[V.x+V.w/2,V.y+V.h/2]:toMap(cx,cy);const w=Math.max(8,Math.min(480,V.w*k)),f=w/V.w;setV(mx-(mx-V.x-V.w/2)*f,my-(my-V.y-V.h/2)*f,w)}
+$("#zi").onclick=()=>zoom(.6);$("#zo").onclick=()=>zoom(1.6);
+svg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.2:.83,e.clientX,e.clientY)},{passive:false});
+const P=new Map();let moved=0,pd=0;
+svg.addEventListener("pointerdown",e=>{svg.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=0;pd=0});
+svg.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);
+ if(P.size===1){const b=svg.getBoundingClientRect(),dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);setV(V.x+V.w/2-dx/b.width*V.w,V.y+V.h/2-dy/b.height*V.h,V.w)}
+ else if(P.size===2){const pts=[...P.values()];P.set(e.pointerId,[e.clientX,e.clientY]);const q=[...P.values()],d0=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]),d1=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);moved=99;if(d0>0)zoom(d0/d1,(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2)}
+ P.set(e.pointerId,[e.clientX,e.clientY])});
+svg.addEventListener("pointerup",e=>{if(P.size===1&&moved<8&&!G.done)place(...toMap(e.clientX,e.clientY));P.delete(e.pointerId)});
+svg.addEventListener("pointercancel",e=>P.delete(e.pointerId));
+
+// логика игры
+const day=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(seed,all){const r=rng(seed),a=Q.map((_,i)=>i).filter(i=>all||i<BASE);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return all?a.slice(0,5):[...FORCE,...a.filter(i=>!FORCE.includes(i))].slice(0,5)}
+function dist(a,b,c,d){const R=6371,t=x=>x*Math.PI/180,h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const score=d=>Math.round(1000*Math.exp(-d/1800));
+const sqr=p=>p>=800?"🟩":p>=500?"🟨":p>=200?"🟧":"🟥";
+let G={qs:[],i:0,res:[],guess:null,done:false,daily:true};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function start(daily){
+ const seed=daily?[...day()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7):Math.floor(Math.random()*1e9);
+ G={qs:pick(seed,!daily),i:0,res:[],guess:null,done:false,daily};
+ if(daily){const s=store.get("gs:"+day());if(s&&s.length===5){G.res=s;return finish()}}
+ $("#end").classList.add("hide");$("#game").classList.remove("hide");round();
+}
+function round(){
+ const q=Q[G.qs[G.i]];G.guess=null;G.done=false;G.hint=false;
+ $("#qt").textContent=q[0];$("#qs").textContent=(CH!=null&&G.daily&&G.i===0?"🎯 Друг набрал "+fmt(CH)+" — побьёте? ":"")+"Где это? Нажмите на карту, чтобы поставить метку";
+ $("#st").textContent=(G.daily?"Раунд ":"Тренировка ")+(G.i+1)+"/5 · "+fmt(G.res.reduce((a,r)=>a+r.p,0));
+ $("#bar").innerHTML=(G.daily?"":'<button class="btn alt" id="hn" style="margin:0 0 8px">💡 Подсказка'+(S.pro?"":" · Pro")+'</button>')+'<button class="btn" id="ok" disabled>Подтвердить</button>';$("#ok").onclick=confirmG;if($("#hn"))$("#hn").onclick=()=>{if(!S.pro)return openPW();G.hint=true;$("#hn").classList.add("hide");draw();toast("Цель внутри круга")};
+ requestAnimationFrame(()=>setV(190,75,300));
+}
+function place(mx,my){G.guess=[90-my,mx-180];$("#ok").disabled=false;draw()}
+function confirmG(){
+ const q=Q[G.qs[G.i]],[gl,gn]=G.guess,d=dist(gl,gn,q[2],q[3]),p=score(d);
+ G.res.push({p,d:Math.round(d)});G.done=true;
+ $("#qs").textContent=q[1];
+ const last=G.i===4;
+ $("#bar").innerHTML='<div class="card"><div class="res"><div><div class="sub">Ваша метка в</div><b>'+fmt(d)+' км</b> от точки</div><div class="big">+'+fmt(p)+'</div></div></div><button class="btn" id="nx" style="margin-top:8px">'+(last?"Показать итог":"Дальше")+'</button>';
+ $("#nx").onclick=()=>{if(last){if(G.daily)store.set("gs:"+day(),G.res);finish()}else{G.i++;round()}};
+ $("#st").textContent="Раунд "+(G.i+1)+"/5 · "+fmt(G.res.reduce((a,r)=>a+r.p,0));
+ const cx=(gn+q[3])/2+180,cy=90-(gl+q[2])/2,r=svg.clientHeight/svg.clientWidth;
+ setV(cx,cy,Math.min(360,Math.max(40,Math.abs(gn-q[3])*2.4,Math.abs(gl-q[2])*2.4/r)));
+}
+function draw(){
+ const r=V.w/55,q=G.qs.length?Q[G.qs[G.i]]:null;let h="";
+ if(G.done&&q)h+='<line vector-effect="non-scaling-stroke" x1="'+(G.guess[1]+180)+'" y1="'+(90-G.guess[0])+'" x2="'+X(q[3])+'" y2="'+Y(q[2])+'" stroke="#e5484d" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/><circle cx="'+X(q[3])+'" cy="'+Y(q[2])+'" r="'+r*2.4+'" fill="#e5484d" fill-opacity=".22"/><circle cx="'+X(q[3])+'" cy="'+Y(q[2])+'" r="'+r+'" fill="#e5484d" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+ if(G.hint&&!G.done&&q)h+=hintSvg(q);
+ if(G.guess)h+='<circle cx="'+(G.guess[1]+180)+'" cy="'+(90-G.guess[0])+'" r="'+r*2.4+'" fill="#2f6fed" fill-opacity=".22"/><circle cx="'+(G.guess[1]+180)+'" cy="'+(90-G.guess[0])+'" r="'+r+'" fill="#2f6fed" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+ $("#ov").innerHTML=labels()+h;
+}
+function finish(){
+ const tot=G.res.reduce((a,r)=>a+r.p,0);
+ $("#game").classList.add("hide");$("#end").classList.remove("hide");
+ $("#st").textContent=G.daily?"Игра дня":"Тренировка";
+ $("#ed").textContent=G.daily?"Карта чемпионов · "+day().split("-").reverse().join(".")+" · игра дня":"Тренировка";
+ $("#et").textContent=fmt(tot)+" / 5 000";
+ $("#es").textContent=G.res.map(r=>sqr(r.p)).join("");extras(tot);
+ $("#el").innerHTML=G.res.map((r,i)=>'<div class="row"><span>'+(i+1)+". "+Q[G.qs[i]][0]+'</span><span style="white-space:nowrap"><b>'+fmt(r.p)+'</b> · '+fmt(r.d)+" км</span></div>").join("");
+ $("#sh").onclick=async()=>{const t="Карта чемпионов "+day().split("-").reverse().join(".")+"\n"+G.res.map(r=>sqr(r.p)).join("")+" "+fmt(tot)+"/5 000"+(ST?"\n🔥 Серия: "+ST+" дн.":"")+"\nПобейте мой результат: "+link(tot);
+  if(TG&&CFG.APP){TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(link(tot))+"&text="+encodeURIComponent(t.split("\n").slice(0,-1).join("\n")));return}
+  try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("Результат скопирован — отправьте друзьям")}catch(e){toast("Не удалось скопировать")}};
+ $("#tr").onclick=()=>{const k="tr:"+day(),n=store.get(k)||0;if(!S.pro&&n>=1)return openPW();store.set(k,n+1);start(false)};
+ clearInterval(window._t);const tick=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n,p=x=>String(x).padStart(2,"0");$("#cd").textContent="Следующая игра через "+p(Math.floor(m/36e5))+":"+p(Math.floor(m/6e4)%60)+":"+p(Math.floor(m/1e3)%60)};tick();window._t=setInterval(tick,1000);
+}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2200)}
+addEventListener("resize",()=>setV(V.x+V.w/2,V.y+V.h/2,V.w));
+// ===== Telegram Mini App + Telegram Stars =====
+// CFG.API — адрес вашего бэкенда (см. server/), CFG.APP — ссылка на Mini App вида https://t.me/<bot>/<app>
+const TG=window.Telegram&&window.Telegram.WebApp,CFG={API:location.origin,APP:"",SHEET:""};
+const S={pro:false,until:0,price:150},live=()=>!!(TG&&TG.initData&&CFG.API);
+if(TG){try{TG.ready();TG.expand();document.documentElement.dataset.theme=TG.colorScheme==="dark"?"dark":"light"}catch(e){}}
+// Статус Pro всегда определяет сервер; initData подписан Telegram и проверяется на бэкенде
+async function api(p,b){const r=await fetch(CFG.API+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json",Authorization:"tma "+TG.initData},body:b?JSON.stringify(b):undefined});if(!r.ok)throw new Error(r.status);return r.json()}
+async function sync(){if(!live())return;try{const m=await api("/api/me");S.pro=!!m.pro;S.until=m.until||0;S.price=m.price||S.price}catch(e){}ui()}
+function ui(){$("#pro").className="pill"+(S.pro?" on":"");$("#buy").disabled=S.pro;
+ $("#buy").textContent=S.pro?"Pro активен":live()?"Оформить за "+S.price+" ⭐ в месяц":"Попробовать Pro (демо)";
+ $("#pwn").textContent=S.pro?(S.until?"Подписка действует до "+new Date(S.until*1e3).toLocaleDateString("ru-RU")+".":"Pro включён (демо)."):live()?"Оплата Telegram Stars, подписка на 30 дней с автопродлением. Отменить можно в настройках Telegram. Вопросы по платежам: команда /paysupport в боте.":"Демо-режим: настоящая оплата Stars работает внутри Telegram Mini App."}
+function openPW(){ui();$("#pw").classList.remove("hide")}
+function closePW(){$("#pw").classList.add("hide")}
+async function waitPro(){for(let i=0;i<10&&!S.pro;i++){await new Promise(r=>setTimeout(r,1500));await sync()}if(S.pro){toast("Pro активирован ⭐");closePW()}else toast("Платёж обрабатывается — статус обновится позже")}
+let busy=false;
+async function buy(){if(S.pro||busy)return;
+ if(!live()){S.pro=true;ui();closePW();return toast("Демо: Pro включён только локально")}
+ busy=true;
+ try{const r=await api("/api/invoice",{product:"pro_month"});
+  TG.openInvoice(r.link,async st=>{busy=false;if(st==="paid"||st==="pending")await waitPro();else if(st==="failed")toast("Платёж не прошёл. Попробуйте ещё раз")})}
+ catch(e){busy=false;toast("Не удалось создать счёт")}}
+$("#pro").onclick=openPW;$("#buy").onclick=buy;$("#pwc").onclick=closePW;
+function hintSvg(q){const r=rng(G.qs[G.i]*977+13),a=r()*6.283,o=r()*900,k=111.32,la=q[2]+o*Math.sin(a)/k,lo=q[3]+o*Math.cos(a)/(k*Math.max(.2,Math.cos(q[2]*Math.PI/180))),c=Math.max(.2,Math.cos(la*Math.PI/180));return '<ellipse cx="'+X(lo)+'" cy="'+Y(la)+'" rx="'+1500/(k*c)+'" ry="'+1500/k+'" fill="#f5a524" fill-opacity=".14" stroke="#f5a524" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>'}
+// --- серия, статистика, вызов другу, вопросы из Google Sheets, рейтинг дня ---
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+let ST=0,HOST="Редакция";const BASE=Q.length,FORCE=[];
+const sp=(TG&&TG.initDataUnsafe&&TG.initDataUnsafe.start_param)||location.hash.slice(1),CH=/^c\d{1,4}$/.test(sp)?+sp.slice(1):null;
+const link=t=>CFG.APP?CFG.APP+"?startapp=c"+t:location.href.split("#")[0]+"#c"+t;
+const csv=l=>{const o=[];let c="",q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===","&&!q){o.push(c);c=""}else c+=ch}o.push(c);return o};
+// Таблица (опубликована как CSV): вопрос,факт,широта,долгота,дата,ведущий. Строка с сегодняшней датой попадает в игру дня первой
+async function loadSheet(){if(!CFG.SHEET)return;try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),3000);const t=await(await fetch(CFG.SHEET,{signal:c.signal})).text();clearTimeout(tm);
+ t.split(/\r?\n/).slice(1).forEach(l=>{const r=csv(l),la=+r[2],lo=+r[3];if(!r[0]||!r[2]||isNaN(la)||isNaN(lo))return;Q.push([r[0],r[1]||"",la,lo]);if(r[4]===day()){FORCE.push(Q.length-1);if(r[5])HOST=r[5]}})}catch(e){}}
+function extras(tot){
+ const h=store.get("hist")||{};if(G.daily){h[day()]=tot;store.set("hist",h)}
+ let d=new Date();if(!h[iso(d)])d.setDate(d.getDate()-1);ST=0;while(h[iso(d)]){ST++;d.setDate(d.getDate()-1)}
+ const v=Object.values(h),best=Math.max(0,...v),avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;
+ $("#xs").innerHTML="🔥 Серия: <b>"+ST+"</b> дн. · игр: "+v.length+" · рекорд: "+fmt(best)+" · среднее: "+fmt(avg)+(G.daily?"<br>🎙 Ведущий дня: "+esc(HOST):"")+(CH!=null&&G.daily?"<br>"+(tot>CH?"🏆 Вы обошли друга ("+fmt(CH)+")!":"Друг набрал "+fmt(CH)+" — завтра отыграетесь"):"");
+ $("#xr").textContent="";
+ if(live()&&G.daily)api("/api/result",{day:day(),res:G.res.map(r=>r.p)}).then(r=>{$("#xr").innerHTML="Лучше, чем <b>"+r.better+"%</b> игроков · сыграло "+fmt(r.total)+"<br>"+r.top.map((t,i)=>(i+1)+". "+esc(t.n)+" — "+fmt(t.s)).join("<br>")}).catch(()=>{})
+}
+ui();sync();
+loadSheet().then(()=>start(true));
+// Убираем плашку «Powered by Netlify»: смотрим только на новые элементы вне карты и удаляем небольшие блоки с этим текстом
+(()=>{const re=/powered by netlify/i,sel="a,div,aside,span",
+ kill=n=>{if(n.nodeType!==1||n.closest("#m"))return;[n,...n.querySelectorAll(sel)].forEach(e=>{if(e.matches(sel)&&e.textContent.length<200&&re.test(e.textContent))e.remove()})};
+ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(kill))).observe(document.body,{childList:true,subtree:true});kill(document.body)})();
+</script>
+</body>
+</html>
