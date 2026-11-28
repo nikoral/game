@@ -25,7 +25,8 @@ export function auth(header) {
   const calc = crypto.createHmac("sha256", key).update(check).digest("hex");
   if (hash.length !== calc.length || !crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(calc))) return null;
   if (now() - +p.get("auth_date") > 86400) return null; // данные старше суток не принимаем
-  const u = JSON.parse(p.get("user"));
+  let u; try { u = JSON.parse(p.get("user")); } catch { return null; }
+  if (!u?.id) return null;
   return { id: u.id, name: (u.first_name || "Игрок").slice(0, 20) };
 }
 
